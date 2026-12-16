@@ -1,0 +1,62 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Lenovo\OneDrive\Dokumen\GitHub\F.CSA313_lab_14\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Lenovo\OneDrive\Dokumen\GitHub\F.CSA313_lab_14
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests_ai_code_only/test_validators.py::test_is_valid_email[user@example.com-True] PASSED [  3%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[test@gmail.com-True] PASSED [  7%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[user@test.com-False] PASSED [ 11%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[admin@test.com-False] PASSED [ 15%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[userexample.com-False] PASSED [ 19%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[-False] PASSED [ 23%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[@-True] FAILED [ 26%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[user@domain.org-True] PASSED [ 30%]
+tests_ai_code_only/test_validators.py::test_is_valid_email[user@test.com.extra-True] PASSED [ 34%]
+tests_ai_code_only/test_validators.py::test_password_strength[abc-weak] PASSED [ 38%]
+tests_ai_code_only/test_validators.py::test_password_strength[1234567-weak] PASSED [ 42%]
+tests_ai_code_only/test_validators.py::test_password_strength[-weak] PASSED [ 46%]
+tests_ai_code_only/test_validators.py::test_password_strength[abcdefgh-medium] PASSED [ 50%]
+tests_ai_code_only/test_validators.py::test_password_strength[12345678-medium] PASSED [ 53%]
+tests_ai_code_only/test_validators.py::test_password_strength[Abcdef12-strong] PASSED [ 57%]
+tests_ai_code_only/test_validators.py::test_password_strength[password1-strong] PASSED [ 61%]
+tests_ai_code_only/test_validators.py::test_password_strength[1234567a-strong] PASSED [ 65%]
+tests_ai_code_only/test_validators.py::test_password_strength[ABCDEFGH-medium] PASSED [ 69%]
+tests_ai_code_only/test_validators.py::test_password_strength[!@#$%^&*-medium] PASSED [ 73%]
+tests_ai_code_only/test_validators.py::test_password_strength[Abc123!-weak] PASSED [ 76%]
+tests_ai_code_only/test_validators.py::test_password_strength[        -medium] PASSED [ 80%]
+tests_ai_code_only/test_validators.py::test_password_strength[        1-medium] PASSED [ 84%]
+tests_ai_code_only/test_validators.py::test_password_strength_exactly_8_characters PASSED [ 88%]
+tests_ai_code_only/test_validators.py::test_password_strength_7_characters PASSED [ 92%]
+tests_ai_code_only/test_validators.py::test_password_strength_unicode_digit PASSED [ 96%]
+tests_ai_code_only/test_validators.py::test_password_strength_unicode_alpha PASSED [100%]
+
+================================== FAILURES ===================================
+_________________________ test_is_valid_email[@-True] _________________________
+
+email = '@', expected = True
+
+    @pytest.mark.parametrize(
+        "email, expected",
+        [
+            ("user@example.com", True),
+            ("test@gmail.com", True),
+            ("user@test.com", False),
+            ("admin@test.com", False),
+            ("userexample.com", False),
+            ("", False),
+            ("@", True),
+            ("user@domain.org", True),
+            ("user@test.com.extra", True),
+        ],
+    )
+    def test_is_valid_email(email, expected):
+>       assert is_valid_email(email) == expected
+E       AssertionError: assert False == True
+E        +  where False = is_valid_email('@')
+
+tests_ai_code_only\test_validators.py:25: AssertionError
+=========================== short test summary info ===========================
+FAILED tests_ai_code_only/test_validators.py::test_is_valid_email[@-True] - A...
+======================== 1 failed, 25 passed in 0.06s =========================

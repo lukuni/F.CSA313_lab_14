@@ -136,3 +136,13 @@ Grace Taylor,grace.taylor@example.org,74,Canada,Viewer
 - **Prompt (товч):** Лабын шаардлагын дагуу (мөрийн тоо, хоосон талбар, и-мэйлийн формат/давхардал, 0<age<120, толгой = мөр 1)
   `check_data.py`-ийг бүтнээр нь бичиж өгөхийг хүссэн.
 - **Хариулт:** `check_data.py` (репод байгаа хувилбар). `users-bad.csv` дээр суулгасан 7 асуудлыг бүгдийг олсон.
+
+---
+
+## check_data.py: өөрөө дахин бичсэн
+
+- **Огноо:** 2026-12-16
+- Claude-ийн бичсэн эхний хувилбарын оронд Claude-ийн өгсөн хоосон skeleton (`read_rows`, `find_empty`, `find_bad_emails`,
+  `find_bad_ages`, `find_duplicate_emails` гэсэн функцийн нэр, docstring) дээр функц бүрийн их биеийг өөрөө бичсэн.
+- Claude кодыг ажиллуулж хянасан: `users-bad.csv` дээр 7 асуудлыг бүгдийг, `users.csv` дээр 0 асуудал олсон.
+

@@ -1,68 +1,77 @@
-"""
-Лаб 14, Ажил 4: synthetic хэрэглэгчийн өгөгдлийн чанарын шалгалт.
-
-Ажиллуулах:  python check_data.py users.csv
-Шалгах зүйл: мөрийн тоо, хоосон талбар, и-мэйлийн формат, и-мэйлийн давхардал,
-             насны муж (0 < age < 120, бүхэл тоо).
-Мөрийн дугаар: толгой мөр = 1, эхний өгөгдлийн мөр = 2 (Ажил 5-ын адил).
-
-Тэмдэглэл: энэ скриптийг Claude (Anthropic) бичсэн. README.md → Ажил 4-ийг үз.
-"""
 import csv
 import re
 import sys
-from collections import defaultdict
 
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
 
+def read_rows(path):
+    """[(мөрийн_дугаар, dict), ...] буцаана. Толгой = мөр 1, эхний өгөгдөл = мөр 2."""
+    with open(path, mode="r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        return [(idx, row) for idx, row in enumerate(reader, start=2)]
+
+
+def find_empty(rows):
+    """Хоосон/зөвхөн зайтай талбар бүрд 'Мөр N: <талбар> хоосон' мөрүүдийн жагсаалт."""
+    problems = []
+    for line_num, row in rows:
+        for field, val in row.items():
+            if val is None or not val.strip():
+                problems.append(f"Мөр {line_num}: {field} хоосон")
+    return problems
+
+
+def find_bad_emails(rows):
+    """Утгатай боловч EMAIL_RE-д таарахгүй email бүрд 'Мөр N: email формат буруу — <email>'."""
+    problems = []
+    for line_num, row in rows:
+        email = (row.get("email") or "").strip()
+        if email and not EMAIL_RE.fullmatch(email):
+            problems.append(f"Мөр {line_num}: email формат буруу — {email}")
+    return problems
+
+
+def find_bad_ages(rows):
+    """Утгатай нас бүхэл тоо биш бол 'бүхэл тоо биш', 0 < age < 120 биш бол 'мужаас гадуур'."""
+    problems = []
+    for line_num, row in rows:
+        raw_age = (row.get("age") or "").strip()
+        if not raw_age:
+            continue
+        try:
+            age = int(raw_age)
+        except ValueError:
+            problems.append(f"Мөр {line_num}: age бүхэл тоо биш — {raw_age}")
+            continue
+        if not (0 < age < 120):
+            problems.append(f"Мөр {line_num}: age мужаас гадуур — {age}")
+    return problems
+
+
+def find_duplicate_emails(rows):
+    """Ижил email (жижиг үсгээр) 2+ мөрт байвал 'Мөр 2, 13: <email> давхардсан'."""
+    seen = {}
+    for line_num, row in rows:
+        email = (row.get("email") or "").strip().lower()
+        if email:
+            seen.setdefault(email, []).append(str(line_num))
+
+    problems = []
+    for email, lines in seen.items():
+        if len(lines) >= 2:
+            problems.append(f"Мөр {', '.join(lines)}: {email} давхардсан")
+    return problems
+
+
 def main(path):
-    with open(path, encoding="utf-8", newline="") as f:
-        rows = list(enumerate(csv.DictReader(f), start=2))   # толгой = мөр 1
-
-    problems = 0
+    rows = read_rows(path)
     print(f"Мөрийн тоо: {len(rows)}")
-
-    emails = defaultdict(list)          # email -> [мөрийн дугаарууд]
-    for n, r in rows:
-        # 1. хоосон талбар
-        for col, val in r.items():
-            if val is None or val.strip() == "":
-                print(f"Мөр {n}: {col} хоосон")
-                problems += 1
-
-        # 2. и-мэйлийн формат (утга байгаа үед л)
-        email = (r.get("email") or "").strip()
-        if email != "" and EMAIL_RE.fullmatch(email) is None:
-            print(f"Мөр {n}: email формат буруу — {email}")
-            problems += 1
-
-        # 3. нас: бүхэл тоо, 0 < age < 120 (утга байгаа үед л)
-        age_text = (r.get("age") or "").strip()
-        if age_text != "":
-            try:
-                age = int(age_text)
-                if not (0 < age < 120):
-                    print(f"Мөр {n}: age={age} — мужаас гадуур")
-                    problems += 1
-            except ValueError:
-                print(f"Мөр {n}: age={age_text} — бүхэл тоо биш")
-                problems += 1
-
-        # 4. давхардлыг шалгахын тулд и-мэйлийг хадгална
-        if email != "":
-            emails[email.lower()].append(n)
-
-    # 5. давхардсан и-мэйл
-    for e, ns in emails.items():
-        if len(ns) > 1:
-            print(f"Мөр {', '.join(map(str, ns))}: {e} давхардсан")
-            problems += 1
-
-    print(f"Нийт асуудал: {problems}")
+    problems = find_empty(rows) + find_bad_emails(rows) + find_bad_ages(rows) + find_duplicate_emails(rows)
+    for p in problems:
+        print(p)
+    print(f"Нийт асуудал: {len(problems)}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("Хэрэглээ: python check_data.py users.csv")
     main(sys.argv[1])

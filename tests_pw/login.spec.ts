@@ -14,5 +14,22 @@ test(`id локатор — ${DEMO}`, async ({ page }) => {
   await page.locator('#loginBtn').click();
 });
 
-// TODO Ажил 3: AI-ийн санал болгосон (self-healing) локатортой тест
-// TODO Ажил 3: getByRole('button', { name: 'Нэвтрэх' }) семантик локатортой тест
+// Ажил 3: AI-ийн санал болгосон (self-healing) локатор.
+// ChatGPT-ийн 3-р хувилбар (итгэлцэл: өндөр): form.auth-form button[type='submit'].
+// Энэ локатор v2-ийн DOM-д (class="auth-form") тааруулсан засвар тул ЗӨВХӨН v2 дээр ажиллуулна.
+// DEMO хувьсагчийг ашиглахгүй — эс бөгөөс энгийн `npx playwright test` v1 дээр унана.
+test('self-healing локатор — demo-v2.html', async ({ page }) => {
+  await page.goto(pageUrl('demo-v2.html'));
+  const btn = page.locator("form.auth-form button[type='submit']");
+  await expect(btn).toBeVisible();
+  await btn.click();
+});
+
+// Ажил 3: семантик локатор — хэрэглэгчийн харж буй үүрэг (role) ба нэрээр хайна.
+// id/class-аас хамаарахгүй тул v1, v2 хоёуланд ажиллах ёстой.
+test(`семантик (semantic) локатор — ${DEMO}`, async ({ page }) => {
+  await page.goto(pageUrl(DEMO));
+  const btn = page.getByRole('button', { name: 'Нэвтрэх' });
+  await expect(btn).toBeVisible();
+  await btn.click();
+});

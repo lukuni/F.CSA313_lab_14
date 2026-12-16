@@ -1,0 +1,9 @@
+Мөрийн тоо: 20
+Мөр 4: email формат буруу — alex.mercer91example.net
+Мөр 7: age=200 — мужаас гадуур
+Мөр 10: name хоосон
+Мөр 16: age=abc — бүхэл тоо биш
+Мөр 18: email формат буруу — daniel.novak@exampleorg
+Мөр 21: age=-5 — мужаас гадуур
+Мөр 2, 13: batbold.erdene88@example.com давхардсан
+Нийт асуудал: 7
